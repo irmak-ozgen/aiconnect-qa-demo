@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Connect QA Demo — Static Bookshop</title>
+</head>
+<body>
+  <h1>AI Connect QA Demo — Static Bookshop</h1>
+  <p>Zero-build demo using <code>&lt;aiconnect-chat&gt;</code> with static client-side tools.</p>
+
+  <aiconnect-chat
+    variant="inline"
+    approval="ask"
+    credit
+    system="You recommend books from this demo catalog. Always call search_books before recommending."
+    tool-labels='{"search_books": "Searching the catalog"}'
+  ></aiconnect-chat>
+
+  <script>
+    const BOOKS = [
+      { title: 'Piranesi', author: 'Susanna Clarke', pages: 272 },
+      { title: 'Gilead', author: 'Marilynne Robinson', pages: 247 },
+    ];
+
+    const chatEl = document.querySelector('aiconnect-chat');
+    chatEl.tools = {
+      async listTools() {
+        return [{
+          name: 'search_books',
+          description: 'Find books matching a title or author.',
+          inputSchema: {
+            type: 'object',
+            properties: { query: { type: 'string' } },
+            required: ['query'],
+          },
+        }];
+      },
+      async callTool(name, args) {
+        if (name !== 'search_books') throw new Error(`Unknown tool: ${name}`);
+        const q = String(args?.query ?? '').toLowerCase();
+        return JSON.stringify(BOOKS.filter((b) => `${b.title} ${b.author}`.toLowerCase().includes(q)));
+      },
+    };
+  </script>
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js"
+    data-site-key="tpk_REPLACE_WITH_YOUR_SITE_KEY"
+    defer
+  ></script>
+</body>
+</html>
